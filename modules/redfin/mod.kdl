@@ -1,0 +1,51 @@
+/**
+ * @module redfin
+ * @targets redfin.com
+ * @description Search and extraction logic for Redfin real estate listings.
+ * @example
+ * redfin.search "Seattle, WA"
+ */
+module redfin {
+  /**
+   * @action search
+   * @param {string} text - The search query (city, zip, or address).
+   * @desc Navigates to home page and submits the search box.
+   */
+  action search {
+    goto "https://www.redfin.com"
+    $ "#search-box-input" {
+      type "=text"
+    }
+    $ "button[title='Search']" {
+      click
+    }
+  }
+
+  /**
+   * @action extract_from_card
+   * @slot - Expects fields to define what data to pull from each card.
+   * @desc Iterates through listing cards and extracts slotted fields.
+   * @example
+   * redfin.extract_from_card {
+   *   address {
+   *     redfin.extract_address_from_card   
+   *   }
+   * }
+   */
+  action extract_from_card {
+    $$ ".MapHomecardWrapper" {
+      extract "=extract_to" {
+        slot
+      }
+    }
+  }
+
+  /**
+   * @evaluator extract_address_from_card
+   * @returns {string} - The raw text of the property address.
+   */
+  evaluator extract_address_from_card {
+    $ ".bp-Homecard__Address"
+    text
+  }
+}
